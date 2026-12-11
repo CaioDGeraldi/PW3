@@ -3,6 +3,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 
+from .models import HistoricoPesquisa
+
 
 @api_view(["GET"])
 def buscar_cep(request, cep):
@@ -27,8 +29,14 @@ def buscar_cep(request, cep):
     if dados.get("erro"):
         return Response({"erro": "CEP não encontrado."}, status=status.HTTP_404_NOT_FOUND)
 
+    HistoricoPesquisa.objects.create(
+        cep=dados.get("cep", cep),
+        cidade=dados.get("localidade", ""),
+        estado=dados.get("uf", ""),
+    )
+
     return Response({
-        "mensagem": "Dados consumidos com sucesso pela nossa API!",
+        "mensagem": "Dados consumidos e salvos no banco com sucesso!",
         "endereco": dados.get("logradouro", ""),
         "bairro": dados.get("bairro", ""),
         "cidade": dados.get("localidade", ""),
